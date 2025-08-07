@@ -1,0 +1,68 @@
+networks:
+  vprodb_network:
+    driver: bridge
+  vproapp_network:
+    driver: bridge
+services:
+  vproweb:
+    build:
+      context: ./Docker-files/web
+    container_name: vproweb
+    image: henocktekle/vprofileweb
+    ports:
+      - '80:80'
+    depends_on:
+      - vproapp
+    networks:
+      - vproapp_network
+  vproapp:
+    build:
+      context: ./Docker-files/app
+    container_name: vproapp
+    image: henocktekle/vprofileapp
+    ports:
+      - '8080:8080'
+    volumes:
+      - vproappdata:/usr/local/tomcat/webapps
+    depends_on:
+      - vprodb
+    networks:
+      - vproapp_network
+      - vprodb_network
+
+  vpromq01:
+    image: rabbitmq:latest
+    container_name: vpromq01
+    ports:
+      - '5672:5672'
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    networks:
+      - vproapp_network
+
+  vprocache01:
+    image: memcached:latest
+    container_name: vprocache01
+    ports:
+      - '11211:11211'
+    networks:
+      - vproapp_network
+
+  vprodb:
+    build:
+      context: ./Docker-files/db
+    image: henocktekle/vprofiledb
+    ports:
+      - '3306:3306'
+    environment:
+      MYSQL_ROOT_PASSWORD: 'vprodbpass'
+      MYSQL_DATABASE: 'accounts'
+    volumes:
+      - vproddbdata:/var/lib/mysql
+    networks:
+      - vprodb_network
+
+volumes:
+  vproddbdata: {}
+  vproappdata: {}
