@@ -55,9 +55,8 @@ services:
     image: henocktekle/vprofiledb
     ports:
       - '3306:3306'
-    environment:
-      MYSQL_ROOT_PASSWORD: 'vprodbpass'
-      MYSQL_DATABASE: 'accounts'
+    env_file:
+      - ./Docker-files/db/.env
     volumes:
       - vproddbdata:/var/lib/mysql
     networks:
